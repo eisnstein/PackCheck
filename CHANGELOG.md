@@ -10,6 +10,10 @@ Each version lists its changes in this order, leaving out empty sections: Breaki
 
 - `upgrade -i` now has an _All packages_ row at the top of the list. Press space on it to select or deselect all packages at once.
 
+### Bug fixes
+
+- The progress bar no longer stops at 99% for some numbers of packages (e.g. 12).
+
 ## 4.2.4 (2026-11-18)
 
 ### Enhancements

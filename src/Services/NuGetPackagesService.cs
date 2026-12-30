@@ -11,6 +11,12 @@ public class NuGetPackagesService(INuGetApiService nuGetApiService)
 
     public async Task GetPackagesDataFromNugetRepositoryAsync(List<Package> packages, bool showProgress = true)
     {
+        // E.g. the package to upgrade is not in the file
+        if (packages.Count == 0)
+        {
+            return;
+        }
+
         try
         {
             if (!showProgress)
@@ -23,7 +29,9 @@ public class NuGetPackagesService(INuGetApiService nuGetApiService)
                 .Columns(new TaskDescriptionColumn(), new ProgressBarColumn(), new PercentageColumn())
                 .StartAsync(async ctx =>
                 {
-                    var task = ctx.AddTask(">");
+                    // Count packages instead of percentages, as adding up fractions
+                    // like 100.0 / 12 can end just below 100, which is shown as 99%
+                    var task = ctx.AddTask(">", maxValue: packages.Count);
 
                     await FetchPackagesDataAsync(task, packages);
 
@@ -46,7 +54,6 @@ public class NuGetPackagesService(INuGetApiService nuGetApiService)
 
     private async Task FetchPackagesDataAsync(ProgressTask? task, List<Package> packages)
     {
-        var incrementBy = 100.0 / packages.Count;
         var options = new ParallelOptions
         {
             MaxDegreeOfParallelism = 4
@@ -67,7 +74,7 @@ public class NuGetPackagesService(INuGetApiService nuGetApiService)
             {
                 lock (_lock)
                 {
-                    task.Increment(incrementBy);
+                    task.Increment(1);
                 }
             }
         });
