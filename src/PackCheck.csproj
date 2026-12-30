@@ -10,6 +10,12 @@
     <ToolCommandName>packcheck</ToolCommandName>
   </PropertyGroup>
 
+  <!-- Spectre.Console 0.58 has no net8.0/net9.0 assets. Its .NET Standard 2.0 build pulls in
+       Microsoft.Bcl.* 11.x packages, which warn on these target frameworks. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net9.0'">
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+
   <PropertyGroup Label="Package Information">
     <Authors>Daniel Höflehner</Authors>
     <Copyright>Copyright © Daniel Höflehner</Copyright>
