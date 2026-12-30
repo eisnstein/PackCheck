@@ -1,3 +1,4 @@
+using NuGet.Versioning;
 using PackCheck.Commands.Settings;
 using PackCheck.Data;
 using PackCheck.PackageFiles;
@@ -9,6 +10,9 @@ namespace PackCheck.Commands;
 public class UpgradeCommand(IAnsiConsole console, INuGetApiService nuGetApiService)
     : PackageCommand<UpgradeSettings>(console, nuGetApiService)
 {
+    // Placeholder for the group row of the interactive prompt, whose rows all have to be packages
+    private static readonly Package AllPackages = new("All packages", new NuGetVersion(0, 0, 0));
+
     protected override string? ValidateSettings(UpgradeSettings settings)
     {
         // The prompt would end up in the document
@@ -62,18 +66,7 @@ public class UpgradeCommand(IAnsiConsole console, INuGetApiService nuGetApiServi
 
         if (settings.Interactive)
         {
-            packages = Output.Prompt(
-                new MultiSelectionPrompt<Package>()
-                    .Title("Select which packages to upgrade:")
-                    .NotRequired()
-                    .PageSize(30)
-                    .InstructionsText(
-                        "[grey]<up>/<down> to select a package[/]" + Environment.NewLine +
-                        "[grey]<space> to toggle a package[/]" + Environment.NewLine +
-                        "[grey]<enter> to upgrade[/]")
-                    .UseConverter(FormatSelectRow)
-                    .AddChoices(packages)
-            );
+            packages = Output.Prompt(CreateSelectPrompt(packages));
 
             if (packages.Count == 0)
             {
@@ -106,8 +99,32 @@ public class UpgradeCommand(IAnsiConsole console, INuGetApiService nuGetApiServi
         StructuredOutputService.WriteUpgrade(writer, files, settings, error);
     }
 
+    private static MultiSelectionPrompt<Package> CreateSelectPrompt(List<Package> packages)
+    {
+        var prompt = new MultiSelectionPrompt<Package>()
+            .Title("Select which packages to upgrade:")
+            .NotRequired()
+            .PageSize(30)
+            .InstructionsText(
+                "[grey]<up>/<down> to select a package[/]" + Environment.NewLine +
+                "[grey]<space> to toggle a package, or all of them[/]" + Environment.NewLine +
+                "[grey]<enter> to upgrade[/]")
+            .UseConverter(FormatSelectRow);
+
+        // Toggling the group row toggles all packages. The prompt only
+        // returns the packages, never the group row itself.
+        return packages.Count > 1
+            ? prompt.AddChoiceGroup(AllPackages, packages)
+            : prompt.AddChoices(packages);
+    }
+
     private static string FormatSelectRow(Package package)
     {
+        if (ReferenceEquals(package, AllPackages))
+        {
+            return "All packages";
+        }
+
         var newVersion = package.UpgradeTo switch
         {
             Target.Latest => PackageVersionHighlighterService.HighlightLatestVersion(package),

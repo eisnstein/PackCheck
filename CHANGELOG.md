@@ -6,6 +6,10 @@ Each version lists its changes in this order, leaving out empty sections: Breaki
 
 ## Unreleased
 
+### Enhancements
+
+- `upgrade -i` now has an _All packages_ row at the top of the list. Press space on it to select or deselect all packages at once.
+
 ## 4.2.4 (2026-11-18)
 
 ### Enhancements

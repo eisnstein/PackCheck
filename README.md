@@ -111,6 +111,8 @@ packcheck u -i
 packcheck u --target latest -i
 ```
 
+Press space to toggle a package, or toggle the _All packages_ row at the top to select or deselect all packages at once.
+
 To select packages which should be checked or upgraded, run:
 
 ```sh
