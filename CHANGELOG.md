@@ -6,9 +6,12 @@ Each version lists its changes in this order, leaving out empty sections: Breaki
 
 ## Unreleased
 
+## 4.3.0 (2026-12-30)
+
 ### Enhancements
 
 - `upgrade -i` now has an _All packages_ row at the top of the list. Press space on it to select or deselect all packages at once.
+- Update dependencies. This includes the patched versions for the security advisory [GHSA-jhxf-6qff-p2jg](https://github.com/advisories/GHSA-jhxf-6qff-p2jg).
 
 ### Bug fixes
 
